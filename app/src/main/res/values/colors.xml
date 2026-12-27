@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="obsidian_black">#FF04070E</color>
+    <color name="electric_blue">#FF00E5FF</color>
+    <color name="crimson_orange">#FFFF4D1A</color>
+    <color name="surface_dark">#FF0A101D</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Camera Shooter",
+  "description": "Augmented reality multiplayer PvP arcade shooter game with live camera arenas, team battles, lobbies, matchmaking, leaderboards, and friend system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

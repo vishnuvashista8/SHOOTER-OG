@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Camera Shooter</string>
+    <string name="game_title_upper">CAMERA SHOOTER</string>
+    <string name="game_tagline">AUGMENTED REALITY MULTIPLAYER PvP</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="auth_subtitle">Connect your Google account to enter ranked arenas, lobbies, leaderboards, and cloud progression.</string>
+    <string name="auth_provider_note">Guest and email/password auth require manual Firebase Console activation. Offline Solo Practice is also available inside the menu after connecting.</string>
+    <string name="loading_initializing">INITIALIZING AR ARENA...</string>
+    <string name="menu_play">PLAY</string>
+    <string name="menu_play_friends">PLAY WITH FRIENDS</string>
+    <string name="menu_practice">PRACTICE</string>
+    <string name="menu_profile">PLAYER PROFILE</string>
+    <string name="menu_leaderboard">LEADERBOARD</string>
+    <string name="menu_history">MATCH HISTORY</string>
+    <string name="menu_settings">SETTINGS</string>
+    <string name="menu_about">ABOUT GAME</string>
+    <string name="team_blue">BLUE TEAM</string>
+    <string name="team_red">RED TEAM</string>
+    <string name="ready">READY</string>
+    <string name="not_ready">NOT READY</string>
+    <string name="start_match">START MATCH</string>
+    <string name="victory">VICTORY</string>
+    <string name="defeat">DEFEAT</string>
+    <string name="draw">DRAW</string>
+    <string name="camera_permission_rationale">Camera access powers the live Augmented Reality battle arena. You can also play in Simulated Arena Mode if camera permission is declined.</string>
+    <string name="cd_app_logo">Camera Shooter emblem</string>
+    <string name="cd_player_avatar">Player avatar</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_fire_blaster">Fire plasma blaster</string>
+    <string name="cd_toggle_shield">Activate energy shield</string>
+    <string name="cd_pause_match">Pause match</string>
+    <string name="cd_send_message">Send chat message</string>
+    <string name="cd_copy_code">Copy room code</string>
+    <string name="cd_add_friend">Add friend</string>
+</resources>

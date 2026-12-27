@@ -1,0 +1,184 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player's private progression, stats, and customization document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching path parameter." },
+        "playerCode": { "type": "string", "description": "Short unique player tag (e.g. CS-AB12CD)." },
+        "username": { "type": "string", "description": "Display callsign (2-24 chars)." },
+        "avatarKey": { "type": "string", "enum": ["blue_pilot", "red_striker", "cyber_ghost", "plasma_guard"] },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "totalMatches": { "type": "integer" },
+        "bestScore": { "type": "integer" },
+        "totalHits": { "type": "integer" },
+        "unlockedSkins": { "type": "array", "description": "Bounded list of unlocked cosmetic skin keys." },
+        "unlockedAchievements": { "type": "array", "description": "Bounded list of unlocked achievement keys." },
+        "online": { "type": "boolean" },
+        "currentRoomCode": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": ["uid", "playerCode", "username", "avatarKey", "level", "xp", "wins", "losses", "draws", "totalMatches", "bestScore", "totalHits", "unlockedSkins", "unlockedAchievements", "online", "createdAt", "updatedAt"]
+    },
+    "PublicPlayerCard": {
+      "title": "PublicPlayerCard",
+      "description": "Non-PII public player card used for leaderboards, friend discovery, and room rosters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "playerCode": { "type": "string" },
+        "username": { "type": "string" },
+        "avatarKey": { "type": "string", "enum": ["blue_pilot", "red_striker", "cyber_ghost", "plasma_guard"] },
+        "level": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "totalMatches": { "type": "integer" },
+        "bestScore": { "type": "integer" },
+        "online": { "type": "boolean" },
+        "currentRoomCode": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "playerCode", "username", "avatarKey", "level", "xp", "wins", "losses", "draws", "totalMatches", "bestScore", "online", "visibility", "createdAt", "updatedAt"]
+    },
+    "MatchHistoryEntry": {
+      "title": "MatchHistoryEntry",
+      "description": "Single completed match record owned by a player.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "mode": { "type": "string", "enum": ["PRACTICE", "ONE_V_ONE", "TWO_V_TWO", "THREE_V_THREE", "FOUR_V_FOUR", "CUSTOM"] },
+        "team": { "type": "string", "enum": ["BLUE", "RED"] },
+        "blueScore": { "type": "integer" },
+        "redScore": { "type": "integer" },
+        "playerScore": { "type": "integer" },
+        "hits": { "type": "integer" },
+        "eliminations": { "type": "integer" },
+        "deaths": { "type": "integer" },
+        "outcome": { "type": "string", "enum": ["VICTORY", "DEFEAT", "DRAW", "PRACTICE"] },
+        "xpEarned": { "type": "integer" },
+        "bestPlayerName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "roomCode", "mode", "team", "blueScore", "redScore", "playerScore", "hits", "eliminations", "deaths", "outcome", "xpEarned", "bestPlayerName", "createdAt"]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Friend request or accepted friendship between two players.",
+      "type": "object",
+      "properties": {
+        "memberUids": { "type": "array", "description": "Exactly 2 UIDs." },
+        "requesterUid": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "targetName": { "type": "string" },
+        "requesterAvatar": { "type": "string" },
+        "targetAvatar": { "type": "string" },
+        "requesterCode": { "type": "string" },
+        "targetCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["memberUids", "requesterUid", "targetUid", "requesterName", "targetName", "requesterAvatar", "targetAvatar", "requesterCode", "targetCode", "status", "createdAt", "updatedAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time multiplayer lobby and live AR battle state document keyed by 6-char roomCode.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "mode": { "type": "string", "enum": ["ONE_V_ONE", "TWO_V_TWO", "THREE_V_THREE", "FOUR_V_FOUR", "CUSTOM"] },
+        "maxPlayers": { "type": "integer" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "status": { "type": "string", "enum": ["WAITING", "COUNTDOWN", "IN_PROGRESS", "FINISHED"] },
+        "blueScore": { "type": "integer" },
+        "redScore": { "type": "integer" },
+        "targetScore": { "type": "integer" },
+        "matchDurationSec": { "type": "integer" },
+        "objectiveText": { "type": "string" },
+        "winnerTeam": { "type": "string", "enum": ["NONE", "BLUE", "RED", "DRAW"] },
+        "memberUids": { "type": "array", "description": "Up to 8 joined player UIDs." },
+        "playerStates": { "type": "object", "description": "Map keyed by UID (max 8 entries) with live team/ready/HP/energy/score." },
+        "countdownEndsAtMs": { "type": "integer" },
+        "matchStartedAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "hostUid", "mode", "maxPlayers", "visibility", "status", "blueScore", "redScore", "targetScore", "matchDurationSec", "objectiveText", "winnerTeam", "memberUids", "playerStates", "createdAt", "updatedAt"]
+    },
+    "LobbyChatMessage": {
+      "title": "LobbyChatMessage",
+      "description": "Chat message inside a multiplayer room.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderTeam": { "type": "string", "enum": ["BLUE", "RED"] },
+        "text": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "senderUid", "senderName", "senderTeam", "text", "memberUids", "createdAt"]
+    },
+    "BattleEvent": {
+      "title": "BattleEvent",
+      "description": "Synchronized live battle notification event (hit, shield, elimination, objective).",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "actorUid": { "type": "string" },
+        "actorName": { "type": "string" },
+        "team": { "type": "string", "enum": ["BLUE", "RED"] },
+        "eventType": { "type": "string", "enum": ["HIT", "ELIMINATION", "SHIELD", "TARGET", "OBJECTIVE", "SYSTEM"] },
+        "message": { "type": "string" },
+        "points": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "actorUid", "actorName", "team", "eventType", "message", "points", "memberUids", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-scoped player progression and profile."
+    },
+    "/users/{userId}/match_history/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchHistoryEntry" },
+      "description": "Owner-scoped completed match history."
+    },
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PublicPlayerCard" },
+      "description": "Public non-PII gamer cards for leaderboards and friend search."
+    },
+    "/friendships/{pairId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Friend requests and accepted friendships between pairs of players."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Multiplayer PvP lobbies and synchronized live match states."
+    },
+    "/rooms/{roomCode}/chat/{msgId}": {
+      "schema": { "$ref": "#/entities/LobbyChatMessage" },
+      "description": "Room lobby chat messages scoped by memberUids."
+    },
+    "/rooms/{roomCode}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/BattleEvent" },
+      "description": "Live battle events scoped by memberUids."
+    }
+  }
+}
