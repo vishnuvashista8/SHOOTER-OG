@@ -44,6 +44,7 @@ import com.example.data.SettingsStore
 import com.example.data.TeamSide
 import com.example.data.UiState
 import com.example.data.authStateFlow
+import com.example.data.getFirebaseAuthOrNull
 import com.example.data.signOutGoogle
 import com.example.ui.screens.AboutGameScreen
 import com.example.ui.screens.ArBattleScreen
@@ -66,9 +67,8 @@ import com.example.ui.theme.ObsidianBlack
 import com.example.ui.theme.PanelElevated
 import com.example.ui.theme.TextPrimary
 import com.example.viewmodel.GameViewModel
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.flow.flowOf
 
 private enum class StartupPhase { SPLASH, LOADING, READY }
 
@@ -101,8 +101,10 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun CameraShooterRoot() {
-    val auth = Firebase.auth
-    val currentUser by auth.authStateFlow().collectAsStateWithLifecycle(initialValue = auth.currentUser)
+    val context = LocalContext.current
+    val auth = remember(context) { getFirebaseAuthOrNull(context) }
+    val authFlow = remember(auth) { auth?.authStateFlow() ?: flowOf(null) }
+    val currentUser by authFlow.collectAsStateWithLifecycle(initialValue = auth?.currentUser)
     var startupPhase by rememberSaveable { mutableStateOf(StartupPhase.SPLASH) }
     val audioEngine = remember { GameAudioEngine() }
 
@@ -117,7 +119,10 @@ private fun CameraShooterRoot() {
         StartupPhase.READY -> {
             val user = currentUser
             if (user == null) {
-                AuthScreen(onAuthSuccess = { audioEngine.playNotification() })
+                AuthScreen(
+                    isFirebaseConfigured = auth != null,
+                    onAuthSuccess = { audioEngine.playNotification() }
+                )
             } else {
                 key(user.uid) {
                     AuthenticatedGameApp(

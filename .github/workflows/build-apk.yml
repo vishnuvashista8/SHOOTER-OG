@@ -65,8 +65,10 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
-      - name: Create temporary debug keystore
+      - name: Prepare debug keystore
         shell: bash
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
           KEYTOOL_BIN="${JAVA_HOME}/bin/keytool"
@@ -76,26 +78,58 @@ jobs:
           fi
 
           if [ -f "./debug.keystore" ]; then
-            echo "Existing ./debug.keystore detected; skipping generation."
+            echo "Existing ./debug.keystore detected; using it."
+          elif [ -n "${DEBUG_KEYSTORE_BASE64}" ]; then
+            echo "Restoring ./debug.keystore from DEBUG_KEYSTORE_BASE64 secret..."
+            printf '%s' "${DEBUG_KEYSTORE_BASE64}" | tr -d '[:space:]' | base64 --decode > "./debug.keystore"
           else
-            echo "Generating temporary ./debug.keystore..."
-            "${KEYTOOL_BIN}" -genkeypair \
-              -v \
-              -keystore "./debug.keystore" \
-              -storepass "android" \
-              -alias "androiddebugkey" \
-              -keypass "android" \
-              -dname "CN=Android Debug,O=Android,C=US" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 >/dev/null
+            echo "::error::DEBUG_KEYSTORE_BASE64 secret is empty or missing. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
           fi
 
           if [ ! -f "./debug.keystore" ] || [ ! -s "./debug.keystore" ]; then
-            echo "::error::Temporary ./debug.keystore could not be created or is empty."
+            echo "::error::./debug.keystore could not be restored or is empty."
             exit 1
           fi
-          echo "Temporary debug keystore is present for this build."
+
+          "${KEYTOOL_BIN}" -list -v \
+            -keystore "./debug.keystore" \
+            -alias "androiddebugkey" \
+            -storepass "android" \
+            -keypass "android" | grep -E "SHA1:|SHA256:" || {
+              echo "::error::Failed to verify ./debug.keystore with alias 'androiddebugkey' and password 'android'."
+              exit 1
+            }
+          echo "Debug keystore verified for this build."
+
+      - name: Restore google-services.json
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          TARGET_PATH="app/google-services.json"
+
+          if [ -f "${TARGET_PATH}" ]; then
+            echo "Existing ${TARGET_PATH} detected; using it."
+          elif [ -n "${GOOGLE_SERVICES_JSON}" ]; then
+            echo "Writing ${TARGET_PATH} from GOOGLE_SERVICES_JSON secret..."
+            printf '%s' "${GOOGLE_SERVICES_JSON}" > "${TARGET_PATH}"
+          else
+            echo "::error::GOOGLE_SERVICES_JSON secret is empty or missing. Add it under Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+          if [ ! -s "${TARGET_PATH}" ]; then
+            echo "::error::${TARGET_PATH} is empty."
+            exit 1
+          fi
+
+          jq -e '.client | length > 0' "${TARGET_PATH}" >/dev/null || {
+            echo "::error::${TARGET_PATH} is not valid Firebase google-services.json content."
+            exit 1
+          }
+          echo "Verified ${TARGET_PATH} is present and valid JSON."
 
       - name: Build debug APK
         shell: bash

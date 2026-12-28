@@ -208,16 +208,23 @@ fun LoadingScreen(onComplete: () -> Unit) {
 
 @Composable
 fun AuthScreen(
+    isFirebaseConfigured: Boolean = true,
     onAuthSuccess: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
     var isLoading by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember(isFirebaseConfigured) {
+        mutableStateOf(
+            if (isFirebaseConfigured) null
+            else "Firebase is not configured in this build (missing app/google-services.json). Add google-services.json to enable Google Sign-In and online multiplayer."
+        )
+    }
     val previewBg = if (LocalInspectionMode.current) painterResource(R.drawable.img_splash_bg_1798378224419) else null
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(isFirebaseConfigured) {
+        if (!isFirebaseConfigured) return@LaunchedEffect
         attemptAutoSignIn(
             context = context,
             credentialManager = credentialManager,
